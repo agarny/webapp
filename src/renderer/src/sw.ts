@@ -93,6 +93,13 @@ const cacheNameFor = (url: URL): string | null => {
     }
   }
 
+  // Note: OpenCOR's Web app falls back on our CellDL runtime from https://opencor.ws/app/ if it isn't served from our
+  //       scope (see src/common/celldlRuntime.ts), e.g., when our scope is https://opencor.ws/appdev/.
+
+  if (url.origin === 'https://opencor.ws' && url.pathname.startsWith('/app/celldl/')) {
+    return RUNTIME_CACHE;
+  }
+
   if (
     (url.origin === scope.origin || url.origin === 'https://opencor.ws') &&
     url.pathname.includes('/libopencor/downloads/wasm/')
