@@ -97,82 +97,106 @@
 
   /**
    * Splitters (i.e. between our side panel and our plots and, in the Standard view, our console), which gutters are
-   * shown as thin lines with a grip (i.e. their handle) in their middle, so that they can be told apart from plain
-   * lines, and which get highlighted when hovered, dragged, or focused.
+   * shown as thick lines (as thick as their grip). Their grip (i.e. their handle, three dots in their middle) is only
+   * shown while the mouse is being moved over our view (see useSplitterGrips()), and fades out once the mouse has
+   * stopped moving. A gutter gets highlighted (without its grip) when hovered (after a short delay, so that it doesn't
+   * flicker when the mouse merely passes over it) or dragged.
+   * Note: PrimeVue's Splitter sets the width (horizontal layout) or height (vertical layout) of a gutter handle inline
+   *       (to its gutter size, i.e. 4px by default), so we use the same size for our gutter (which also means that the
+   *       sizes of our panels, which PrimeVue computes using that gutter size, are right).
    */
 
   .p-splitter-gutter {
     position: relative;
     background-color: var(--p-content-border-color);
-    transition: background-color 0.15s ease;
+    transition: background-color 0.15s ease-out;
   }
 
   .p-splitter-horizontal > .p-splitter-gutter {
-    width: 1px !important;
+    width: 4px !important;
   }
 
   .p-splitter-vertical > .p-splitter-gutter {
-    height: 1px !important;
+    height: 4px !important;
   }
 
   /**
-   * Note #1: our gutter handle is a grip, i.e. three dots in a gap of our gutter. Its dots are drawn using a repeated
-   *          radial gradient (in its content box), and our gap using the background colour of our contents (in its
-   *          padding box), which hides our gutter around our dots.
-   * Note #2: our dots are wider than our gutter (which is only 1px wide/high), so that they can be seen. They overflow
-   *          our gutter on both sides (since our gutter centres our handle), which is why they are 3px wide/high (i.e.
-   *          an odd number of pixels, so that they are centred on our gutter rather than straddle half pixels), and
-   *          they are drawn above our panels (since our gutter has a z-index, see PrimeVue's Splitter).
-   * Note #3: PrimeVue's Splitter sets the width (horizontal layout) or height (vertical layout) of our handle inline
-   *          (to its gutter size, i.e. 4px by default), hence we need !important to override it (as for our gutter).
+   * Note: our gutter handle is a grip, i.e. three small dots drawn using a repeated radial gradient, and centred on our
+   *       gutter.
    */
 
   .p-splitter-gutter-handle {
-    --grip-dot-color: var(--p-content-border-color);
+    --grip-dot-color: var(--p-text-muted-color);
 
     flex-shrink: 0;
-    box-sizing: content-box;
     border-radius: 0;
-    background:
-      radial-gradient(circle at 1.5px 1.5px, var(--grip-dot-color) 1.2px, transparent 1.6px) 0 0 / 3px 6px repeat-y
-      content-box,
-      var(--p-content-background);
+    opacity: 0;
+    transition: opacity 0.25s ease-in;
   }
 
   .p-splitter-horizontal > .p-splitter-gutter > .p-splitter-gutter-handle {
-    width: 3px !important;
+    width: 4px !important;
     height: 15px;
-    padding: 4px 0;
+    background:
+      radial-gradient(circle at 2px 2.5px, var(--grip-dot-color) 0.8px, transparent 1.2px) 0 0 / 4px 5px repeat-y;
   }
 
   .p-splitter-vertical > .p-splitter-gutter > .p-splitter-gutter-handle {
     width: 15px;
-    height: 3px !important;
-    padding: 0 4px;
-    background-size:
-      6px 3px,
-      auto;
-    background-repeat: repeat-x, no-repeat;
+    height: 4px !important;
+    background:
+      radial-gradient(circle at 2.5px 2px, var(--grip-dot-color) 0.8px, transparent 1.2px) 0 0 / 5px 4px repeat-x;
+  }
+
+  &.splitter-grips-visible .p-splitter-gutter > .p-splitter-gutter-handle {
+    opacity: 1;
+    transition-duration: 0.15s;
   }
 
   /**
-   * Note: a gutter is only 1px wide/high, so we make it easier to grab by extending its hit area.
+   * Note: a gutter is only 4px wide/high, so we make it easier to grab by extending its hit area.
    */
 
   .p-splitter-gutter::after {
     position: absolute;
-    inset: -3px;
+    inset: -2px;
     z-index: 1;
     content: "";
   }
 
-  .p-splitter-gutter:hover,
-  .p-splitter-gutter[data-p-gutter-resizing="true"],
+  .p-splitter-gutter:hover {
+    background-color: var(--p-primary-color);
+    transition-delay: 0.3s;
+
+    & > .p-splitter-gutter-handle {
+      opacity: 0;
+      transition: opacity 0.1s ease-out 0.3s;
+    }
+  }
+
+  .p-splitter-gutter[data-p-gutter-resizing="true"] {
+    background-color: var(--p-primary-color);
+    transition: none;
+
+    & > .p-splitter-gutter-handle {
+      opacity: 0;
+      transition: none;
+    }
+  }
+
+  /**
+   * Show our grip, highlighted, when it has the keyboard focus, so that its focus ring can be seen (see app.css).
+   */
+
   .p-splitter-gutter:has(.p-splitter-gutter-handle:focus-visible) {
     background-color: var(--p-primary-color);
+    transition: none;
 
-    .p-splitter-gutter-handle {
-      --grip-dot-color: var(--p-primary-color);
+    & > .p-splitter-gutter-handle {
+      --grip-dot-color: var(--p-primary-contrast-color);
+
+      opacity: 1;
+      transition: none;
     }
   }
 

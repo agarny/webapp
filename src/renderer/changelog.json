@@ -1,5 +1,23 @@
 [
   {
+    "version": "1.20261130.1",
+    "changes": [
+      {
+        "type": "improved",
+        "description": "Splitters are now thicker, only show their grip while the mouse is moved, and get highlighted when hovered or dragged."
+      }
+    ]
+  },
+  {
+    "version": "1.20261130.0",
+    "changes": [
+      {
+        "type": "added",
+        "description": "OpenCOR's Web app can now be installed (e.g., on a desktop, a tablet, or a phone) and used offline."
+      }
+    ]
+  },
+  {
     "version": "1.20261127.1",
     "changes": [
       {
