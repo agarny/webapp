@@ -739,6 +739,27 @@ useOpenCORKeyStroke((event: KeyboardEvent) => {
   container: main-menu / inline-size;
 }
 
+/**
+ * When OpenCOR's Web app is installed on iOS, our menubar extends up under the status bar (index.html lets it), as a
+ * native navigation bar would, and its items are kept out of the band that iOS blurs below the status bar.
+ * Note #1: iOS 26+ blurs a band that starts under the status bar and goes some way past the safe area of an installed
+ *          Web app, hence we keep our items 32px below the safe area, the smallest offset that seems to work (see also
+ *          index.html).
+ * Note #2: this only applies when OpenCOR's Web app runs as an installed app on iOS, i.e. not in a browser tab, not in
+ *          OpenCOR, and not as an installed app on another platform (see the "opencor-ios-installed-app" class in
+ *          src/common/iosInstalledApp.ts).
+ */
+
+:root.opencor-ios-installed-app .p-menubar {
+  --opencor-ios-top-band: calc(env(safe-area-inset-top) + 32px);
+
+  padding-top: calc(var(--opencor-ios-top-band) + 0.125rem);
+}
+
+:root.opencor-ios-installed-app .update-link {
+  top: calc(50% + var(--opencor-ios-top-band) / 2);
+}
+
 :deep(.p-menubar-end) {
   display: flex;
   align-items: center;

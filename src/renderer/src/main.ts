@@ -9,14 +9,24 @@ import App from './App.vue';
 // import App from './AppWithExternalData.vue';
 
 import { ownDocumentTitle } from './common/common';
+import { fitIosInstalledAppToScreen } from './common/iosInstalledApp';
+import { registerServiceWorker } from './common/serviceWorker';
 
 // We are not used as a library, so the title of our document is ours to change (see ownDocumentTitle()).
 
 ownDocumentTitle();
 
+// Make sure that we fill the screen when we are installed on iOS.
+
+fitIosInstalledAppToScreen();
+
 // Create and mount our application.
 
 createApp(App).mount('#app');
+
+// Register our service worker, which makes OpenCOR's Web app installable and usable offline.
+
+registerServiceWorker();
 
 // Prevent a file that is dropped outside of the area where we handle drag and drop (e.g., on a dialog's mask or on our
 // blocking overlay while OpenCOR is initialising) from being opened by the browser, which would replace OpenCOR with

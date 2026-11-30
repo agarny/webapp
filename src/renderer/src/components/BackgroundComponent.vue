@@ -378,9 +378,14 @@ const ACTIONS: { label: string; icon: string; shortcut?: string; command: () => 
  * Footer.
  */
 
+/**
+ * Note: our footer is at the bottom of the screen, so we keep it clear of the home indicator of a mobile device when
+ *       OpenCOR's Web app is installed on it (env() returns 0 everywhere else), see index.html.
+ */
+
 .footer {
   flex-shrink: 0;
-  padding: 0 0.5rem 0.375rem;
+  padding: 0 0.5rem max(0.375rem, env(safe-area-inset-bottom));
   color: var(--p-text-muted-color);
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
