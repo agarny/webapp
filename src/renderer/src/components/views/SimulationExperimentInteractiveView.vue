@@ -346,6 +346,8 @@ const model = isDocumentValid ? document.model(0) : null;
 const narrowLayout = vueCommon.useNarrowLayout(rootRef);
 const { sizes: sidePanelSizes, onResizeEnd: onSidePanelResizeEnd } = vueCommon.useSidePanelSplitter(narrowLayout);
 
+vueCommon.useSplitterGrips(rootRef);
+
 // Some helper functions to evaluate and apply the model changes resulting from the given parameters and scope.
 
 interface ModelChange {

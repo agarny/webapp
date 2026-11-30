@@ -57,6 +57,56 @@ export const useSidePanelSplitter = (
   return { sizes, onResizeEnd };
 };
 
+// A composable to show the grips of the splitters within the given element while the mouse is being moved over that
+// element (and for a short while after it has stopped moving), so that the splitters can be found without their grips
+// always being shown (see simulation-experiment-view.css).
+// Note #1: we only add/remove a class to/from the given element, and our grips fade in/out using CSS transitions.
+// Note #2: the mouse may be moved a lot, so rather than restart a timer for each move, we keep track of when the mouse
+//          was last moved and, once our timer is up, we only hide our grips if the mouse hasn't been moved since.
+
+const SPLITTER_GRIPS_LIFE = 2000;
+
+export const useSplitterGrips = (elementRef: vue.Ref<HTMLElement | null>): void => {
+  const visibleClass = 'splitter-grips-visible';
+  let lastMoveTime = 0;
+  let timer: number | undefined;
+
+  const hideGrips = (): void => {
+    window.clearTimeout(timer);
+
+    timer = undefined;
+
+    elementRef.value?.classList.remove(visibleClass);
+  };
+
+  const checkGrips = (): void => {
+    const remainingTime = lastMoveTime + SPLITTER_GRIPS_LIFE - performance.now();
+
+    if (remainingTime > 0) {
+      timer = window.setTimeout(checkGrips, remainingTime);
+    } else {
+      hideGrips();
+    }
+  };
+
+  const showGrips = (): void => {
+    lastMoveTime = performance.now();
+
+    if (timer === undefined) {
+      elementRef.value?.classList.add(visibleClass);
+
+      timer = window.setTimeout(checkGrips, SPLITTER_GRIPS_LIFE);
+    }
+  };
+
+  vueusecore.useEventListener(elementRef, ['pointermove', 'pointerdown'], showGrips, { passive: true });
+  vueusecore.useEventListener(elementRef, 'pointerleave', hideGrips, { passive: true });
+
+  vue.onBeforeUnmount(() => {
+    window.clearTimeout(timer);
+  });
+};
+
 // A constant to know the UID of the active instance of OpenCOR.
 
 export const activeInstanceUid = vueusecore.createGlobalState(() => vue.ref<string | null>(null));

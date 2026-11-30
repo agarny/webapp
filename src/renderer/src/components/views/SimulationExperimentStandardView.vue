@@ -258,6 +258,8 @@ const simulationStatus = vue.ref<locSedApi.SedInstanceStatus>(instance?.status()
 const narrowLayout = vueCommon.useNarrowLayout(rootRef);
 const { sizes: sidePanelSizes, onResizeEnd: onSidePanelResizeEnd } = vueCommon.useSidePanelSplitter(narrowLayout);
 
+vueCommon.useSplitterGrips(rootRef);
+
 // The outcome of our last simulation run, if any, and the status of our simulation, which we show in our toolbar.
 
 interface LastRun {
